@@ -231,6 +231,7 @@ td.c.long{ font-size:11px; white-space:normal; line-height:1.1; font-weight:600;
 .stk-r button small{ font-size:9.5px; font-weight:700; color:var(--muted); letter-spacing:.02em; }
 html.zh-tx .dlg .lbl{ flex-wrap:wrap; row-gap:4px; }
 html.zh-tx .dlg textarea{ min-height:84px; max-height:60vh; overflow-y:auto; }
+.dlg textarea#fHw, html.zh-tx .dlg textarea#fHw{ min-height:180px; }   /* поле домашки в окне дня — крупнее (D 04.12) */
 html.zh-tx .dlg textarea.tx-one{ min-height:0; max-height:none; overflow:hidden; resize:none; }
 html.zh-tx #pop textarea, html.zh-tx .rv textarea{ max-height:40vh; overflow-y:auto; }
 /* план урока по минутам: «0–5 разминка», строки с Tab под этапом — его пункты */
@@ -290,6 +291,19 @@ html.zh-tx #pop textarea, html.zh-tx .rv textarea{ max-height:40vh; overflow-y:a
 .lgd .tips li{ align-items:baseline; }
 .lgd .tips li::before{ content:''; flex:none; width:5px; height:5px; border-radius:50%; background:var(--muted); transform:translateY(-2px); }
 @media (max-width:560px){ .lgd{ margin-top:22px; padding:14px 14px 16px; gap:14px; } }
+/* учителю легенда свёрнута (D 04.12) */
+.lgd-w{ margin-top:22px; }
+.lgd-w > summary{ display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 14px; border-radius:12px; cursor:pointer; list-style:none; font-size:14px; font-weight:700; color:var(--sub); box-shadow:inset 0 0 0 1px var(--line); }
+.lgd-w > summary::-webkit-details-marker{ display:none; }
+.lgd-w > summary::before{ content:'›'; font-size:18px; line-height:1; transition:transform .15s; }
+.lgd-w[open] > summary::before{ transform:rotate(90deg); }
+.lgd-w .lgd{ margin-top:10px; }
+.lgd .ch i.lg-cm, .lgd .ch i.lg-cam, .lgd .ch i.lg-sent{ position:relative; }
+.lgd .ch i.lg-cm::before{ content:''; position:absolute; top:1px; left:1px; border-style:solid; border-width:6px 6px 0 0; border-color:currentColor transparent transparent transparent; opacity:.55; }
+.lgd .ch i.lg-cam::after{ content:''; position:absolute; right:3px; bottom:3px; width:4px; height:4px; border-radius:50%; background:currentColor; opacity:.35; }
+.lgd .ch i.lg-dash{ background:#fde4e4; color:#c81e1e; } [data-theme="night"] .lgd .ch i.lg-dash{ background:rgba(255,90,90,.16); color:#ff8a8a; }
+.lgd .ch i.lg-sent{ box-shadow:inset 0 0 0 1.5px var(--z-ring), inset 0 0 0 3px var(--z-sent); }
+.lgd .ch i small.lg-a{ color:var(--muted); background:none; }
 
 /* вход по коду */
 .gate{ max-width:420px; margin:28px auto; background:var(--card); border-radius:20px; padding:26px 22px; text-align:center;
@@ -307,7 +321,15 @@ html.zh-tx #pop textarea, html.zh-tx .rv textarea{ max-height:40vh; overflow-y:a
 
 /* нижний лист: оценка */
 .pop{ position:fixed; left:50%; bottom:12px; transform:translateX(-50%); width:min(440px, calc(100vw - 16px)); z-index:40;
-  background:var(--card); color:var(--ink); border-radius:20px; box-shadow:var(--z-shadow), inset 0 0 0 1px var(--line); padding:14px; }
+  background:var(--card); color:var(--ink); border-radius:20px; box-shadow:var(--z-shadow), inset 0 0 0 1px var(--line); padding:14px;
+  max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }   /* D 04.12: окно выше экрана — верх уезжал за край, палец листал журнал. Теперь листается само окно */
+/* открыто окно оценки или окно дня — журнал под ним стоит (D 04.12: «журнал блокировался, не двигался»). Только на планшете и телефоне:
+   на Маке скрытая прокрутка сдвинула бы страницу на ширину полосы */
+@media (hover:none) and (pointer:coarse){
+  html:has(#pop:not([hidden])), html:has(#pop:not([hidden])) body, html:has(#dlg .dlg), html:has(#dlg .dlg) body{ overflow:hidden; }
+  html:has(#pop:not([hidden])) .wrap, html:has(#dlg .dlg) .wrap{ overflow:hidden; }
+  .pop-f label:has(#popNext){ display:none; }   /* касанием окно после оценки закрывается — галочка «к следующему» нужна только клавиатуре */
+}
 .pop-h{ display:flex; justify-content:space-between; gap:10px; font-size:14px; margin-bottom:10px; }
 .pop-h span{ color:var(--sub); text-align:right; }
 .pop-q{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
@@ -321,7 +343,7 @@ html.zh-tx #pop textarea, html.zh-tx .rv textarea{ max-height:40vh; overflow-y:a
 /* окна: урок, ученики */
 .dlg-bg{ position:fixed; inset:0; background:rgba(16,10,24,.45); z-index:45; }
 [data-theme="night"] .dlg-bg{ background:rgba(5,2,8,.7); }
-.dlg{ position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:min(560px, calc(100vw - 16px)); max-height:calc(100dvh - 24px); overflow:auto;
+.dlg{ position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:min(560px, calc(100vw - 16px)); max-height:calc(100dvh - 24px); overflow:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
   background:var(--card); color:var(--ink); border-radius:20px; box-shadow:var(--z-shadow); padding:20px; z-index:46; }
 .dlg h3{ font-size:20px; font-weight:800; margin-bottom:4px; }
 .dlg .meta{ color:var(--muted); font-size:13px; margin-bottom:14px; }
@@ -455,6 +477,10 @@ td.c .cmt{ position:absolute; top:4px; left:4px; width:6px; height:6px; border-r
 .cov img{ display:block; width:100%; aspect-ratio:16/9; object-fit:cover; object-position:top; background:var(--z-head); }
 .ti + .ti{ margin-top:6px; padding-top:6px; border-top:1px solid var(--z-line2); }
 .zt tfoot .tl:not(.one){ -webkit-line-clamp:3; }
+/* D 04.12: тема — выше, домашка — целиком, чтобы не открывать день ради текста */
+.zt tfoot tr.tp .tl.one{ -webkit-line-clamp:6; } .zt tfoot tr.tp .tl:not(.one){ -webkit-line-clamp:4; }
+.zt tfoot tr.hw .tl, .zt tfoot tr.hw .tl:not(.one){ -webkit-line-clamp:20; }
+.zt tfoot tr.hw td{ vertical-align:top; }
 .edit .zt tfoot td[data-les]{ padding-right:6px; }   /* галочек готовности больше нет — картинка и текст во всю ширину колонки */
 .tcov{ display:block; width:100%; aspect-ratio:16/9; object-fit:cover; object-position:top; border-radius:8px; margin:0 0 4px; background:var(--z-head); }
 .tcov:not([src]), .cov img:not([src]){ visibility:hidden; }
@@ -510,6 +536,15 @@ ol.zn{ margin:12px 0 4px; padding-left:22px; line-height:1.5; } ol.zn li{ margin
 .btn.who small{ display:block; font-size:13px; font-weight:500; opacity:.78; margin-top:2px; }
 .dlg .hint{ font-size:13px; color:var(--muted); margin-top:5px; }
 .tools .btn.uexit{ margin-left:auto; }
+/* «⋯ Ещё» (D 04.12): генератор, жребий, сводки, код класса — в одном меню */
+.more{ position:relative; }
+.more > summary{ list-style:none; cursor:pointer; }
+.more > summary::-webkit-details-marker{ display:none; }
+.more[open] > summary{ background:var(--z-head); }
+.more-m{ position:absolute; top:calc(100% + 6px); left:0; z-index:30; max-width:calc(100vw - 16px); display:flex; flex-direction:column; align-items:stretch; gap:6px; padding:10px; min-width:260px;
+  background:var(--card); border-radius:16px; box-shadow:var(--z-shadow), inset 0 0 0 1px var(--line); }
+.more-m .btn{ min-height:44px; display:flex; align-items:center; text-align:left; }
+.more-m .codebox{ padding:6px 4px 0; }
 .stbar{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:12px; font-size:14px; color:var(--sub); }
 .btn.queue{ background:#7c3aed; color:#fff; box-shadow:0 10px 22px -14px #7c3aed; }
 .thumbs{ display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
@@ -588,7 +623,18 @@ ol.zn{ margin:12px 0 4px; padding-left:22px; line-height:1.5; } ol.zn li{ margin
 :root .zt td.c.m3{ --z-tile:var(--m3b); }
 :root .zt td.c.m2{ --z-tile:var(--m2b); z-index:1; }
 :root .zt td.c.mn{ --z-tile:var(--mnb); }
-:root .zt td.c.nz{ --z-tile:var(--mnb); color:var(--sub); font-style:italic; }   /* графа без учёта (D 13.11): цифра стоит, без цвета и света */
+:root .zt td.c.nz{ --z-tile:var(--mnb); color:var(--sub); font-style:italic; }
+/* клетка тише — вариант 2 «Важное + точка фото» (D 04.12: «очень всё красное», «шумно»):
+   прочерк бледно-розовый без свечения; комментарий — загнутый уголок; проверенное фото — серая точка внизу справа;
+   ждёт проверки — рамка, на доработке — пунктир (📷 там лишний); дни шанса — только когда осталось 3 и меньше; «A» — только в окне клетки */
+:root .zt td.c.dash{ --z-tile:#fde4e4; color:#c81e1e; } :root .zt td.c.m2.dash::after{ box-shadow:none; }   /* .m2 — сильнее свечения двойки ниже по файлу */
+[data-theme="night"] .zt td.c.dash{ --z-tile:rgba(255,90,90,.16); color:#ff8a8a; }
+:root .zt td.c .src{ display:none; }
+:root .zt td.c .cmt{ width:0; height:0; top:2px; left:2px; border-radius:2px 0 0 0; background:none; border-style:solid; border-width:7px 7px 0 0; border-color:currentColor transparent transparent transparent; opacity:.55; }
+:root .zt td.c sup{ background:none; color:inherit; opacity:.75; font-size:9px; top:3px; right:4px; padding:0; }
+:root .zt td.c sup.far{ display:none; }
+:root .zt td.c.sub-sent .cam, :root .zt td.c.sub-redo .cam{ display:none; }
+:root .zt td.c.sub-ok .cam{ font-size:0; width:5px; height:5px; right:5px; bottom:5px; border-radius:50%; background:currentColor; opacity:.35; }   /* графа без учёта (D 13.11): цифра стоит, без цвета и света */
 /* свет — отдельным слоем точно по плитке; красный горит ровно, у пятёрки на ноутбуке дышит прозрачностью (без перерисовки тени) */
 :root .zt td.c.m5::after, :root .zt td.c.m2::after{ content:''; position:absolute; inset:0; border-radius:9px; pointer-events:none; }
 :root .zt td.c.m5::after{ box-shadow:var(--m5s); }
@@ -1757,11 +1803,12 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
     var inf = markInfo(v), nz = nzc(l, parts[2]), dbt = l ? debtOf(l, m) : null;
     var cls = 'c ' + parts[2] + ' ' + (nz && !dbt ? (v ? 'nz' : '') : inf.cls) + (splitMark(m).g.length > 3 ? ' long' : '');
     var sm = splitMark(m), inner = esc(sm.g);
+    if (/^[–-]$/.test(sm.g)) cls += ' dash';   // прочерк отдельно от двойки — его вид можно сделать тише (D 04.12: «очень всё красное»)
     if (/[0-9a-zа-яё]/i.test(sm.c)) inner += '<i class="cmt" aria-label="есть комментарий"></i>';
-    if (dbt) { cls += ' debt' + (dbt.left < 0 ? ' zlate' : ''); inner += '<sup>' + (dbt.left < 0 ? '!' : dbt.left + 'д') + '</sup>'; }
+    if (dbt) { cls += ' debt' + (dbt.left < 0 ? ' zlate' : ''); inner += '<sup' + (dbt.left > 3 ? ' class="far"' : '') + '>' + (dbt.left < 0 ? '!' : dbt.left + 'д') + '</sup>'; }   // far — срок не близко: вид клетки может его прятать (D 04.12: «шумно»)
     var sb = S.sub[subOfCell(id)];
     if (sb) {
-      cls += sb.st === 'sent' ? ' sub-sent' : sb.st === 'redo' ? ' sub-redo' : '';
+      cls += sb.st === 'sent' ? ' sub-sent' : sb.st === 'redo' ? ' sub-redo' : ' sub-ok';   // sub-ok — проверено: значок фото можно убрать тише
       inner += '<i class="cam" aria-label="сдано фото">📷</i>';
     }
     if (parts[1] === meId && (parts[2] === 'd' || ((shansSrv || urabSrv) && (sb || canUAny(l, m))))) cls += ' mine';   // своя клетка: сдать фото (у работы на уроке — по второму шансу)
@@ -2308,22 +2355,29 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
     t.hidden = false;
     var code = S.cfg.code && S.cfg.code.v, waiting = waitingSubs().length;
     var talk = students().map(function (p) { return { p: p, sj: scTalk(p.id) }; }).filter(function (x) { return x.sj.length; });
+    var moreOpen = !!t.querySelector('details.more[open]');   // журнал обновился с сервера — открытое меню «Ещё» не захлопывается
+    setTimeout(function () { var d = moreOpen && t.querySelector('details.more'); if (d) d.open = true; }, 0);
     t.innerHTML = (waiting ? '<button class="btn queue" data-act="queue">📥 Ждут проверки: ' + waiting + '</button>' : '') +
       talk.slice(0, 3).map(function (x) { return '<button class="btn talk" data-act="talk" data-sid="' + x.p.id + '" data-subj="' + x.sj[0].id + '" title="' + SC_CAP + ' и больше открытых вторых шансов — новый «–» шанс сам не откроет">💬 Поговорить: ' + esc(x.p.fam || x.p.name) + ', ' + esc(x.sj.map(function (s) { return s.short.toLowerCase(); }).join(', ')) + '</button>'; }).join('') +
       (talk.length > 3 ? '<span class="codebox">и ещё ' + (talk.length - 3) + '</span>' : '') +
       '<button class="btn pri" data-act="addles">＋ День</button>' +
       '<button class="btn" data-act="students">Ученики</button>' +
+      // редкое — в «⋯ Ещё» (D 04.12: «генератор, жребий куда-то в другое место»): генератор, жребий, сводки, код класса
+      moreWrap(
       // генератор случайных номеров (D 24.11): номер = место ученика в списке; имена в него не уходят — только сколько учеников
       (students().length > 1 ? '<a class="btn" href="generator.html?n=' + students().length + '&j=' + encodeURIComponent(J) + '" target="_blank" rel="noopener" style="text-decoration:none" title="Случайный номер ученика по списку журнала — откроется в новой вкладке">🎲 Генератор</a>' : '') +
       (students().length > 1 ? '<button class="btn" data-act="zhrebiy" title="Шар, кубик или колесо — по именам или номерам">🎡 Жребий</button>' : '') +
       // сводки недели родителям (ТЗ 22 D, D 28.10); адрес — со своим ?test= и ?api=, чтобы тестовый журнал вёл в тестового бота и свой сервер
       (svodkaSrv ? '<a class="btn" href="svodki.html' + esc(location.search) + '" style="text-decoration:none">Сводки</a>' : '') +
       (META.kind !== 'cls' ? '<span class="codebox">Ученикам — кнопка «📒 Мой журнал» в боте или личная ссылка (🔗 в «Учениках»)</span>'
-        : code ? '<span class="codebox">Код для класса: <b class="mono">' + esc(code) + '</b></span> <button class="link" data-act="code">изменить</button>'
-            : '<span class="warn">Код класса не задан — ученики журнал не увидят.</span> <button class="btn" data-act="code">Задать код</button>') +
+        : code ? '<span class="codebox">Код для класса: <b class="mono">' + esc(code) + '</b></span> <button class="link" data-act="code">изменить</button>' : '')) +
+      // кода нет — предупреждение остаётся на виду: без него ученики журнал не увидят
+      (META.kind === 'cls' && !code ? '<span class="warn">Код класса не задан — ученики журнал не увидят.</span> <button class="btn" data-act="code">Задать код</button>' : '') +
       // вошёл по логину и паролю — устройство может быть чужим: «Выйти» на виду, до подвала на телефоне не долистают
       (uMode ? '<button class="btn uexit" data-act="uexit">Выйти</button>' : '');
   }
+
+  function moreWrap(h) { return h ? '<details class="more"><summary class="btn">⋯ Ещё</summary><div class="more-m">' + h + '</div></details>' : ''; }   // пустое меню не показываем
 
   // название значка на экране «Домой» (D 04.11: «чтобы назывался Дневник у всех всегда»): айфон берёт его из
   // apple-mobile-web-app-title, остальные — из заголовка вкладки. Ученик и родитель — «Дневник», учитель — «Журнал»
@@ -2482,13 +2536,28 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
     }
   }
 
+  var lgdOpen = false;   // учитель открыл «Что значат значки» — журнал обновился с сервера, легенда остаётся открытой
+  document.addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (d.classList && d.classList.contains('lgd-w')) lgdOpen = d.open;
+    if (d.classList && d.classList.contains('more') && d.open) {   // меню «Ещё» у правого края телефона — сдвинуть влево, чтобы не уехало за экран
+      var m = d.querySelector('.more-m'); m.style.left = '';
+      var r = m.getBoundingClientRect(); if (r.right > innerWidth - 8) m.style.left = Math.min(0, innerWidth - 8 - r.right) + 'px';
+    }
+  }, true);
   // легенда: значок и пара слов. «Цвет дня» — только в ленте («Все» и индивидуал), там предмет виден цветом даты
   function legend(it) {
     var li = function (ch, t) { return '<li><span class="ch">' + ch + '</span>' + t + '</li>'; };
     var sj = !mix() ? [] : (feed() ? ALLSUBJ : SUBJ).filter(function (x) {   // у индивидуала — только предметы, что были
       return !feed() || vals(S.les).some(function (l) { return l.subj === x.id; });
     });
-    return '<aside class="lgd" aria-label="Как читать журнал">' +
+    var T = mode === 'teacher' && !krMode;   // учителю легенда свёрнута в одну строку (D 04.12: «лишний экран занимает»), ученику — как была
+    return (T ? '<details class="lgd-w"' + (lgdOpen ? ' open' : '') + '><summary>Что значат значки</summary>' : '') + '<aside class="lgd" aria-label="Как читать журнал">' +
+      (T ? '<div><h4>В клетке</h4><ul>' +
+        li('<i class="m4 lg-cm">4</i>', 'уголок — есть комментарий ученику') +
+        li('<i class="m4 lg-cam">4</i>', 'серая точка — работа сдана фото и проверена') +
+        li('<i class="m4 lg-sent">4</i>', 'рамка мигает — сдал, ждёт проверки') +
+        li('<i class="mn lg-dash">–</i>', 'прочерк — работы нет') + '</ul></div>' : '') +
       '<div><h4>Оценки</h4><ul>' +
         li('<i class="m5">5</i><i class="m4">4</i><i class="m3">3</i><i class="m2">2</i>', 'за урок или домашку') +
         li('<i class="m5">85</i>', 'баллы из 100') +
@@ -2496,10 +2565,10 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
         li('<i class="mn">н</i>', 'не было на уроке') +
         (krMode && krRab ? li('<i class="m4">📷</i>', 'работа ученика — нажмите на клетку') : '') + '</ul></div>' +
       '<div class="dbt"><h4>' + (shansSrv ? 'Второй шанс' : 'Долги') + '</h4><ul>' +
-        li('<i class="m2">2<small>9д</small></i>', (shansSrv ? 'можно пересдать' : 'пересдать за ' + DEBT_DAYS + ' дней') + '; в углу — сколько осталось') +
+        li('<i class="m2">2<small>2д</small></i>', (shansSrv ? 'можно пересдать' : 'пересдать за ' + DEBT_DAYS + ' дней') + '; в углу — сколько дней осталось, когда 3 и меньше') +
         li('<i class="m2">2<small class="late">!</small></i>', 'срок пересдачи вышел') +
-        (shansSrv ? li('<i class="m2">–</i>', 'работы нет — сдай до срока в углу') + li('<i class="m2">2</i>', 'без числа в углу — второго шанса нет')
-          : li('<i class="m2">1</i><i class="m2">2</i><i class="m2">–</i>', 'за домашку — не сдано: исправь и сдай заново')) + '</ul></div>' +
+        (shansSrv ? li('<i class="mn lg-dash">–</i>', 'работы нет — сдай до срока в углу') + li('<i class="m2">2</i>', 'без числа в углу — второго шанса нет')
+          : li('<i class="m2">1</i><i class="m2">2</i><i class="mn lg-dash">–</i>', 'за домашку — не сдано: исправь и сдай заново')) + '</ul></div>' +
       (it ? '<div><h4>Итоги четверти</h4><ul>' +
         li('<i class="it-lg">4,50</i>', 'ДЗ — средняя оценок за домашку, считается сама') +
         li('<i class="m4">4</i>', 'КР — четвертная контрольная') +
@@ -2512,7 +2581,7 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
         (qMode() || svoiView() && !meId ? '' : '<li>Нажми на ' + (svoiView() ? 'своё имя' : 'имя') + ' — средний балл, ещё раз — спрятать</li>') +
         '<li>' + (mode === 'teacher' && !(window.matchMedia && matchMedia('(hover: none)').matches) ? 'Наведи' : 'Нажми') + ' на клетку — вспомнишь, что было</li>' +
         (J === MAIN_J ? '<li>Дата с ↗ — урок на сайте</li>' : '') +
-        '<li>Тема — карточка урока и файлы</li></ul></div></aside>';
+        '<li>Тема — карточка урока и файлы</li></ul></div></aside>' + (T ? '</details>' : '');
   }
 
   /* ── выгрузка оценок (D, 08.10): все предметы одним листом — печать, PDF или файл для Excel.
@@ -3213,13 +3282,43 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
 
   /* ── файлы урока: лежат на RF-сервере; D — по ключу, ученик — по пропуску устройства ── */
   // файл урока с сервера → Blob (D — по ключу, ученик — по входу или пропуску устройства)
-  function fileBlob(fid) {
+  function fileReq(fid) {   // кто спрашивает файл урока: заголовки и тело запроса
     var h = { 'Content-Type': 'application/json' }, body = { id: fid, j: J };
     if (mode === 'teacher') h.Authorization = 'Bearer ' + teacherKey;
     else if (meId) { var sh4 = stuH(); Object.keys(sh4).forEach(function (k) { h[k] = sh4[k]; }); }
     else if (krMode) body.kr = kr();
     else body.pass = lsGet(LS.pass, '');
-    return fetch(API + '/zhurnal/file', { method: 'POST', headers: h, body: JSON.stringify(body) }).then(function (r) { if (!r.ok) throw r.status; return r.blob(); });
+    return { method: 'POST', headers: h, body: JSON.stringify(body) };
+  }
+  function fileBlob(fid) {
+    return dcOr('f/' + fid, function () {
+      return fetch(API + '/zhurnal/file', fileReq(fid)).then(function (r) { if (!r.ok) throw r.status; return r.blob(); });
+    });
+  }
+  /* обложка PDF (D 04.12: «красный PDF и ждём»): память устройства → готовая картинка с сервера (~100 КБ) →
+     только если её нет — весь PDF и первая страница здесь. Нарисовал учитель — кладёт картинку на сервер, ученикам качать PDF не придётся */
+  var fcoverOff = false;
+  function pdfTile(fid) {
+    return dcGet('cov/' + fid).catch(function () {
+      var srv = fcoverOff ? Promise.reject('off') : fetch(API + '/zhurnal/fcover', fileReq(fid)).then(function (r) {
+        if (r.ok) return r.blob();
+        return r.json().then(function (d) { if (d && d.error === 'off') fcoverOff = true; throw d && d.error || r.status; }, function () { throw r.status; });
+      });
+      return srv.then(function (b) { dcPut('cov/' + fid, b); return b; }, function (why) {
+        // 403/429 (код класса сменился, лимит) — дальше не идём: второй неудачный запрос быстрее запер бы общий IP школы
+        if (why !== 'none' && why !== 'off' && why !== 404 && !(why instanceof TypeError)) throw why;
+        return fileBlob(fid).then(pdfCover).then(function (u) { return fetch(u); }).then(function (r) { return r.blob(); }).then(function (b) {
+          if (mode !== 'teacher') { dcPut('cov/' + fid, b); return b; }
+          // учитель: у себя помним обложку, только когда она есть и на сервере, — иначе она туда так и не попала бы.
+          // PDF сам лежит в памяти устройства, так что нарисовать заново — без сети
+          if (why === 'none' && teacherKey)
+            fetch(API + '/zhurnal/fcover/put?j=' + encodeURIComponent(J) + '&id=' + encodeURIComponent(fid),
+              { method: 'POST', headers: { 'Content-Type': 'image/jpeg', Authorization: 'Bearer ' + teacherKey }, body: b })
+              .then(function (r) { if (r.ok) dcPut('cov/' + fid, b); }, function () {});
+          return b;
+        });
+      });
+    }).then(function (b) { return URL.createObjectURL(b); });
   }
   // плитка файла — сама картинка, у PDF — его первая страница; адреса помним, пока открыта страница
   var fileUrls = {}, pdfLib = null;
@@ -3260,7 +3359,7 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
   function fillFileThumbs(root) {
     (root || document).querySelectorAll('img[data-ff]:not([src])').forEach(function (img) {
       var id = img.dataset.ff, pdf = !!img.dataset.pdf;
-      if (!fileUrls[id]) fileUrls[id] = fileBlob(id).then(function (b) { return pdf ? pdfCover(b) : URL.createObjectURL(b); });
+      if (!fileUrls[id]) fileUrls[id] = pdf ? pdfTile(id) : fileBlob(id).then(function (b) { return URL.createObjectURL(b); });
       fileUrls[id].then(function (u) {
         img.src = u;
         if (pdf) { var i = img.nextElementSibling; if (i) i.remove(); img.parentNode.classList.add('cover'); }
@@ -3358,6 +3457,7 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
 
   /* ── файл урока на весь экран (D, 07.10): картинка или PDF открываются прямо в журнале — у D и у учеников.
      «Свернуть» возвращает в карточку, «Скачать» отдаёт сам файл. ids — соседи по блоку: листаются стрелками внизу. ── */
+  var TOUCH = !!(window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches);   // планшет или телефон: «OK» своей оценки тоже закрывает окно (D 04.12)
   var PAGE_CAP = window.matchMedia && matchMedia('(pointer:coarse)').matches ? 8e6 : 16e6;   // точек в холсте листа: телефону больше не по силам
   function openFile(fid, ids) {
     var list = (ids && ids.length ? ids : [fid]).filter(function (id) { return S.file[id]; });
@@ -3906,7 +4006,7 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
     if (!confirm(outbox.length ? 'Есть несохранённые правки (' + outbox.length + '): до сервера они ещё не дошли. Выйти и потерять их?'
       : 'Выйти из журнала на этом устройстве?' + (uUrl() ? ' Значок на экране тоже перестанет работать.' : ''))) return;
     var toks = [teacherKey, uMem()].filter(function (t, i, a) { return U_RE.test(t) && a.indexOf(t) === i; });
-    uDead = true; clearTimeout(retryT);
+    uDead = true; clearTimeout(retryT); dcClear();
     Promise.all(toks.map(function (t) {
       return uPost('logout', {}, { Authorization: 'Bearer ' + t }).then(function (r) { return r.status === 200; }, function () { return false; });
     })).then(function (ok) {
@@ -3950,14 +4050,44 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
       }).catch(function () { e.textContent = 'Не получилось связаться с сервером. Проверь интернет.'; });
   }
 
+  /* ── память устройства (D 04.12: «закрыл, открыл — все фотки грузятся заново», школьный Wi-Fi слабый).
+     Фото сдач, файлы уроков и обложки PDF сервер отдаёт на POST — такое браузер сам не запоминает. Кладём их в хранилище
+     этого устройства (Cache Storage): имя фото и id файла не меняются никогда — новый файл получает новое имя, поворот и перо
+     хранятся отдельно. Второе открытие — без сети. У классного руководителя не кладём (устройство может быть чужим);
+     «Выйти» стирает всё. Держим последние DC_MAX штук ── */
+  var DC = 'zh-files-v1', DC_MAX = 300, DC_FILE_MAX = 6e6;   // больше 6 МБ не кладём: телефон под нехваткой места стёр бы сайту всё
+  function dcOn() { return !!window.caches && !krMode; }   // хранилище есть только у https и localhost
+  function dcKey(k) { return location.origin + '/__zh-dc/' + encodeURIComponent(J) + '/' + k; }
+  function dcGet(k) {
+    if (!dcOn()) return Promise.reject(0);
+    return caches.open(DC).then(function (c) { return c.match(dcKey(k)); }).then(function (r) { if (!r) throw 0; return r.blob(); });
+  }
+  var dcN = 0;
+  function dcPut(k, blob) {
+    if (!dcOn() || !blob || !blob.size || blob.size > DC_FILE_MAX) return;
+    caches.open(DC).then(function (c) {
+      return c.put(dcKey(k), new Response(blob, { headers: { 'Content-Type': blob.type || 'application/octet-stream' } })).then(function () {
+        if (++dcN % 20 !== 1) return;   // подрезаем не на каждой записи: список ключей — тоже работа
+        return c.keys().then(function (ks) { return Promise.all(ks.slice(0, Math.max(0, ks.length - DC_MAX)).map(function (q) { return c.delete(q); })); });
+      });
+    }).catch(function () { /* память переполнена или запрещена (частный режим) — просто качаем каждый раз, как раньше */ });
+  }
+  function dcClear() { if (window.caches) caches.delete(DC).catch(function () {}); }
+  // из памяти устройства, иначе с сервера (и в память)
+  function dcOr(k, load) {
+    return dcGet(k).catch(function () { return load().then(function (b) { dcPut(k, b); return b; }); });
+  }
+
   var photoCache = {};
   function photoUrl(name) {
     if (!photoCache[name]) {
       var h = { 'Content-Type': 'application/json' };
       var pb = { f: name, j: J };
       if (mode === 'teacher') h.Authorization = 'Bearer ' + teacherKey; else if (krMode) pb.kr = kr(); else { var sh2 = stuH(); Object.keys(sh2).forEach(function (k) { h[k] = sh2[k]; }); }
-      photoCache[name] = fetch(API + '/zhurnal/photo', { method: 'POST', headers: h, body: JSON.stringify(pb) })
-        .then(function (r) { if (!r.ok) throw r.status; return r.blob(); })
+      photoCache[name] = dcOr('ph/' + name, function () {
+        return fetch(API + '/zhurnal/photo', { method: 'POST', headers: h, body: JSON.stringify(pb) })
+          .then(function (r) { if (!r.ok) throw r.status; return r.blob(); });
+      })
         .then(function (b) { return URL.createObjectURL(b); })
         .catch(function (e) { delete photoCache[name]; throw e; });
     }
@@ -5013,7 +5143,7 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
       pop.innerHTML = head + popTabsHtml(id, m, nextOn);
       pop.hidden = false;
       fillThumbs(pop); txInit(pop);
-      $('popForm').onsubmit = function (ev) { ev.preventDefault(); setMark($('popIn').value); };
+      $('popForm').onsubmit = function (ev) { ev.preventDefault(); setMark($('popIn').value, TOUCH); };
       $('popNext').onchange = function () { lsSet(LS.next, this.checked); };
       return;
     }
@@ -5029,7 +5159,7 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
       '<button class="btn" data-act="popclose">Закрыть</button></div>';
     pop.hidden = false;
     fillThumbs(pop); txInit(pop);
-    $('popForm').onsubmit = function (ev) { ev.preventDefault(); setMark($('popIn').value); };
+    $('popForm').onsubmit = function (ev) { ev.preventDefault(); setMark($('popIn').value, TOUCH); };
     $('popNext').onchange = function () { lsSet(LS.next, this.checked); };
   }
   /* панель оценки вкладками (ТЗ 22 C, вариант 3 — D 24.10): «Отметка | Работы нет | Зачёт»; открыта та, где стоит оценка,
@@ -5128,7 +5258,7 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
   function setMark(v, tap) {
     var id = cur;
     if (!id) return;
-    if (isItog(id)) { setItog(v); return; }   // открыта клетка итогов четверти
+    if (isItog(id)) { setItog(v, tap); return; }   // открыта клетка итогов четверти
     v = String(v || '').trim().slice(0, 20);
     if (v && shansSrv) popTab = scTabOf(v);   // следующая пустая клетка откроется на той же вкладке
     var cmEl = $('popCm'), c = v === '' && cmEl && cmEl.dataset.wipe ? '' : cmEl ? cmEl.value.trim().slice(0, 300) : '';
@@ -5150,8 +5280,10 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
     var td = document.querySelector('td.c[data-c="' + id + '"]');
     if (td) { var cv = cellView(id); td.className = cv.cls + (td.classList.contains('dend') ? ' dend' : '') + ' cur'; td.innerHTML = cv.inner; }
     itogFill(q2[1]);   // средние строки в итогах четверти — сразу, не дожидаясь закрытия листа
-    // касанием поставил 2, 1, «н» или незачёт — лист остаётся: шанс выключен, но включить его — одно касание тут же (ТЗ 22 C).
-    // С клавиатуры колонку ставят подряд — идём дальше, как раньше
+    // планшет и телефон: поставил касанием — окно закрывается, журнал стоит на месте (D 04.12: «поставил оценку — плашка сворачивалась»);
+    // второй шанс у 2, 1 и «н» включают, открыв клетку ещё раз. На Маке мышкой и с клавиатуры — как раньше
+    if (tap && TOUCH) { closeCell(); return; }
+    // мышкой поставил 2, 1, «н» или незачёт — лист остаётся: шанс выключен, но включить его — одно нажатие тут же (ТЗ 22 C)
     if (tap && shansSrv && v && scOffer(v) && !scAuto(v)) { openCell(id); return; }
     if (lsGet(LS.next, true)) {   // следующий ученик в том же столбце
       var P = students(), parts = id.split('.'), i = P.findIndex(function (p) { return p.id === parts[1]; });
@@ -5304,10 +5436,10 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
       '<label><input type="checkbox" id="popNext"' + (nextOn ? ' checked' : '') + '> дальше вниз</label>' +
       '<button class="btn" data-act="popclose">Закрыть</button></div>';
     pop.hidden = false;
-    $('popForm').onsubmit = function (ev) { ev.preventDefault(); setItog($('popIn').value); };
+    $('popForm').onsubmit = function (ev) { ev.preventDefault(); setItog($('popIn').value, TOUCH); };
     $('popNext').onchange = function () { lsSet(LS.next, this.checked); };
   }
-  function setItog(v) {
+  function setItog(v, tap) {
     var id = cur;
     if (!isItog(id)) return;
     var q = id.split('.');
@@ -5320,7 +5452,7 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
       else if (had) del('itog', id);
     }
     if (itogCtx && itogCtx.B) yFill(q[2]); else itogFill(q[2]);
-    if (lsGet(LS.next, true)) {   // следующий ученик в той же графе
+    if (!(tap && TOUCH) && lsGet(LS.next, true)) {   // следующий ученик в той же графе
       var P = students(), i = P.findIndex(function (p) { return p.id === q[2]; });
       if (i >= 0 && i < P.length - 1) { openItog(q[0] + '.' + q[1] + '.' + P[i + 1].id + '.' + q[3]); return; }
     }
@@ -6259,7 +6391,7 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
     else if (a === 'set') vSettings();
     else if (a === 'exit') {   // чужой телефон или общий компьютер: стереть все свои входы с устройства
       if (!confirm('Выйти из журнала на этом устройстве? Войти снова — кнопкой «📒 Мой журнал» в боте или своим значком.')) return;
-      closeDlg(); lsDel(LS.ck); lsDel(LS.ckl); lsDel(LS.sk); lsDel('zh:hwok'); lsDel('zh:hwseen'); lsDel('vopros-vyshel'); lsDel('vopros-chat-klyuch'); znSet(''); meId = null; gate('');   // и продлённый чатом ключ
+      closeDlg(); lsDel(LS.ck); lsDel(LS.ckl); lsDel(LS.sk); lsDel('zh:hwok'); lsDel('zh:hwseen'); lsDel('vopros-vyshel'); lsDel('vopros-chat-klyuch'); znSet(''); meId = null; dcClear(); gate('');   // и продлённый чатом ключ
     }
     else if (a === 'new' && history.state && history.state.vold && !history.state.vles) history.back();   // из таблицы — тем же шагом, что «Назад» телефона
     else if (a === 'old' || a === 'new') {
@@ -6272,6 +6404,8 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
   /* ── нажатия ── */
   document.addEventListener('click', function (ev) {
     var t = ev.target;
+    // «⋯ Ещё»: нажатие мимо меню или на пункт меню — меню закрывается
+    document.querySelectorAll('details.more[open]').forEach(function (d) { if (!d.contains(t) || t.closest('.more-m a, .more-m button')) d.open = false; });
     if (t.closest('a[href]')) { if (cur) closeCell(); return; }   // ссылка (урок на сайте) — пусть браузер откроет
     // поле ввода — не клетка и не урок: нажатие на «Сдать фото» доходит сюда кликом по input,
     // и раньше открывало карточку урока поверх выбора фото (сдача терялась)
@@ -6679,7 +6813,7 @@ html.rv-on, html.rv-on body{ overflow:hidden; overscroll-behavior-x:none; }   /*
     else if (loaded && meId) meLoad().then(function (res) {
       if (!document.documentElement.classList.contains('vid')) return;   // прежний вид — как было
       if (res === 'nolink') pickMe();
-      else if (res === false) { meId = null; closeDlg(); if (lsGet(LS.pass, '')) view(''); else gate(''); }
+      else if (res === false) { meId = null; dcClear(); closeDlg(); if (lsGet(LS.pass, '')) view(''); else gate(''); }
     }, function () { /* нет связи — покажем, что было */ });
     else if (krMode) viewKr(0);   // свежие оценки; отозвали ссылку — журнал уходит с экрана
     else if (loaded && lsGet(LS.pass, '')) view('');
